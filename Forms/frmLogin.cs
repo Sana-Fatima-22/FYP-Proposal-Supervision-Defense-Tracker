@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Drawing;
+using FYPTracker.BLL;
 using System.Windows.Forms;
 
 namespace FYPTracker.Forms
@@ -72,8 +73,51 @@ namespace FYPTracker.Forms
                 txtPassword,
                 btnLogin
             });
-
             AcceptButton = btnLogin;
+
+            btnLogin.Click += (sender, e) =>
+            {
+
+                MessageBox.Show("Login button clicked!");
+
+    
+                string username = txtUsername.Text.Trim();
+                string password = txtPassword.Text;
+
+                if (string.IsNullOrWhiteSpace(username) ||
+                    string.IsNullOrWhiteSpace(password))
+                {
+                    MessageBox.Show("Please enter your username and password.");
+                    return;
+                }
+
+                try
+                {
+                    if (AuthService.Login(username, password))
+                    {
+                        MessageBox.Show("Login successful!");
+
+                        this.Hide();
+
+                        using (frmMain dashboard = new frmMain())
+                        {
+                            dashboard.ShowDialog();
+                        }
+
+                        this.Close();
+                    }
+                    else
+                    {
+                        MessageBox.Show("Invalid username or password.");
+                        txtPassword.Clear();
+                        txtPassword.Focus();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Login failed: " + ex.Message);
+                }
+            };
         }
 
         private void frmLogin_Load(object sender, EventArgs e)
